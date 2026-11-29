@@ -807,8 +807,9 @@ int main(int argc, char **argv)
   // Init sound
   if (!sound_init(b, mr, writer, hardsid, editorInfo.sidmodel, editorInfo.ntsc, editorInfo.multiplier, catweasel, interpolate, customclockrate))
   {
-    const char *lines[2] = {"Sound initialization failed.", "The editor works, but you will not hear anything."};
-    dlg_message("Sound", lines, 2);
+    const char *lines[3] = {"Sound initialization failed.", "The editor works, but you will not hear anything.", snd_error};
+    crash_note("no sound: %s", snd_error);
+    dlg_message("Sound", lines, snd_error[0] ? 3 : 2);
   }
 
   starttime("sound");

@@ -16,6 +16,7 @@ unsigned snd_getunderruns(void);
 
 extern void (*snd_player)(void);
 extern int snd_sndinitted;
+extern char snd_error[160];          // why the sound could not be started
 extern int snd_bpmtempo;
 extern int snd_bpmcount;
 extern unsigned snd_mixmode;

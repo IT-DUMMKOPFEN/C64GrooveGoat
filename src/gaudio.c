@@ -115,6 +115,8 @@ static int snd_renderthread(void *data)
   return 0;
 }
 
+char snd_error[160] = "";
+
 int snd_init(unsigned mixrate, unsigned mixmode, unsigned bufferlength)
 {
   SDL_AudioSpec desired, obtained;
@@ -143,10 +145,20 @@ int snd_init(unsigned mixrate, unsigned mixmode, unsigned bufferlength)
 
   snd_bpmcount = 0;
 
+  // the audio subsystem (it is started on its own, a failure is tried again here)
+  if ((!SDL_WasInit(SDL_INIT_AUDIO)) && (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0))
+  {
+    snprintf(snd_error, sizeof snd_error, "%s", SDL_GetError());
+    fprintf(stderr, "SDL audio init failed: %s\n", snd_error);
+    return 0;
+  }
+
   snd_device = SDL_OpenAudioDevice(NULL, 0, &desired, &obtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
   if (!snd_device)
   {
-    fprintf(stderr, "SDL_OpenAudioDevice failed: %s\n", SDL_GetError());
+    snprintf(snd_error, sizeof snd_error, "%s (driver %s)", SDL_GetError(),
+      SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "none");
+    fprintf(stderr, "SDL_OpenAudioDevice failed: %s\n", snd_error);
     return 0;
   }
 

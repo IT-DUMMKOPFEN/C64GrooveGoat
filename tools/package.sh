@@ -27,6 +27,13 @@ DIST=dist
 
 echo "== Building"
 python3 tools/mkres.py > /dev/null
+# The Linux builds need SDL with its sound backends (loaded at run time);
+# without the ALSA / PulseAudio / PipeWire headers SDL silently builds
+# without them and the program finds no sound device
+for drv in ALSA PULSEAUDIO PIPEWIRE; do
+  grep -q "define SDL_AUDIO_DRIVER_${drv}_DYNAMIC" $TOOLS/sdlstatic/include/SDL2/SDL_config.h || {
+    echo "SDL in $TOOLS/sdlstatic has no $drv sound backend - rebuild it with tools/setup.sh"; exit 1; }
+done
 make TARGET=linux -j8 > /dev/null
 make TARGET=appimage -j8 > /dev/null
 make TARGET=win -j8 > /dev/null
