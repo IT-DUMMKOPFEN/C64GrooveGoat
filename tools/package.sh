@@ -4,8 +4,9 @@
 #
 #   tools/package.sh
 #
-# Needs the cross toolchains described in the Makefile, the instrument
-# library (INSTRUMENTS, default ../ins_zip/Instrumente) and rcodesign for
+# Needs the cross toolchains described in the Makefile (tools/ci-setup.sh
+# downloads and builds them), the instrument library (INSTRUMENTS, default
+# ../ins_zip/Instrumente, else res/instruments.zip) and rcodesign for
 # signing the macOS app (RCODESIGN), a static SDL 2 for the AppImage
 # (SDLSTATIC, see the Makefile) and appimagetool with the type 2 runtime
 # (APPIMAGETOOL, APPIMAGERUNTIME).
@@ -23,6 +24,13 @@ APPIMAGETOOL=${APPIMAGETOOL:-$TOOLS/appimage/appimagetool.AppImage}
 APPIMAGERUNTIME=${APPIMAGERUNTIME:-$TOOLS/appimage/runtime-x86_64}
 DIST=dist
 
+# the instrument library: a folder, or res/instruments.zip of the repository
+if [ ! -d "$INSTRUMENTS/6581" ] && [ -f res/instruments.zip ]; then
+  rm -rf build/instruments
+  mkdir -p build
+  unzip -q res/instruments.zip -d build
+  INSTRUMENTS=$(pwd)/build/instruments
+fi
 [ -d "$INSTRUMENTS/6581" ] || { echo "instrument library not found: $INSTRUMENTS"; exit 1; }
 
 echo "== Building"
