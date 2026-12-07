@@ -19,10 +19,11 @@ jobs:
   packages:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      TOOLS: ${{ runner.temp }}/tools
     steps:
       - uses: actions/checkout@v7
+
+      - name: Folder of the toolchains
+        run: echo "TOOLS=${{ runner.temp }}/tools" >> "$GITHUB_ENV"
 
       - name: Packages for the build
         run: |
