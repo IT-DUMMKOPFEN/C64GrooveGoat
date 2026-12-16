@@ -1,15 +1,18 @@
 # Builds all packages of C64 GrooveGoat (Windows x64, macOS Apple Silicon and
 # Intel, Linux tar.gz and AppImage, source) with tools/package.sh and offers
 # them as artifacts of the run (Actions -> the run -> Artifacts).
+# A pushed tag v* also creates a GitHub release with all packages, so the
+# app shows up in the IT-DUMMKOPFEN Installer.
 name: Build packages
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -87,3 +90,22 @@ jobs:
           path: dist/C64-GrooveGoat-${{ steps.ver.outputs.version }}-source.tar.gz
           archive: false
           if-no-files-found: error
+
+      - name: Release (only for tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          FILES=(
+            "dist/C64-GrooveGoat-$V-Linux-x86_64.tar.gz"
+            "dist/C64_GrooveGoat-$V-x86_64.AppImage"
+            "dist/C64-GrooveGoat-$V-macOS-AppleSilicon.zip"
+            "dist/C64-GrooveGoat-$V-macOS-Intel.zip"
+            "dist/C64-GrooveGoat-$V-Windows-x64.zip"
+            "dist/C64-GrooveGoat-$V-source.tar.gz"
+          )
+          gh release create "$GITHUB_REF_NAME" "${FILES[@]}" \
+            --title "C64 GrooveGoat $GITHUB_REF_NAME" \
+            --notes "C64 GrooveGoat $GITHUB_REF_NAME – Done by IT-DUMMKOPFEN" \
+          || gh release upload "$GITHUB_REF_NAME" "${FILES[@]}" --clobber
