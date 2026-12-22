@@ -31,6 +31,33 @@ static int messagetimer = 0;
 int chnview = 0;
 int ordchnview = 0;
 
+// The play position: while the song plays, and where it stopped (1.4.1)
+static int pm_valid = 0, pm_sub = 0;
+static int pm_patt[MAX_CHN], pm_row[MAX_CHN], pm_song[MAX_CHN], pm_adv[MAX_CHN];
+
+void playmark_clear(void)
+{
+  pm_valid = 0;
+}
+
+static void playmark_update(void)
+{
+  int c;
+  if (!isplaying()) return;
+  for (c = 0; c < numchannels; c++)
+  {
+    int row = chn[c].pattptr / 4, pos = chn[c].songptr - 1;
+    if (row > pattlen[chn[c].pattnum]) row = pattlen[chn[c].pattnum];
+    if (pos < 0) pos = 0;
+    pm_patt[c] = chn[c].pattnum;
+    pm_row[c] = row;
+    pm_song[c] = pos;
+    pm_adv[c] = chn[c].advance;
+  }
+  pm_sub = editorInfo.esnum;
+  pm_valid = 1;
+}
+
 UIBUTTON uibuttons[MAX_UIBUTTONS];
 int numuibuttons = 0;
 
@@ -153,8 +180,15 @@ void validatechnview(void)
     ordchnview = 0;
   else
   {
-    if (editorInfo.eschn < ordchnview) ordchnview = editorInfo.eschn;
-    if (editorInfo.eschn >= ordchnview + VISIBLEORDERCHNS) ordchnview = editorInfo.eschn - VISIBLEORDERCHNS + 1;
+    // the voice of the cursor is brought into view only when it changes:
+    // the view can be scrolled freely (wheel, buttons)
+    static int lasteschn = -1;
+    if (editorInfo.eschn != lasteschn)
+    {
+      if (editorInfo.eschn < ordchnview) ordchnview = editorInfo.eschn;
+      if (editorInfo.eschn >= ordchnview + VISIBLEORDERCHNS) ordchnview = editorInfo.eschn - VISIBLEORDERCHNS + 1;
+      lasteschn = editorInfo.eschn;
+    }
     if (ordchnview > numchannels - VISIBLEORDERCHNS) ordchnview = numchannels - VISIBLEORDERCHNS;
     if (ordchnview < 0) ordchnview = 0;
   }
@@ -203,7 +237,7 @@ static void drawtoolbar(void)
   printtext(3, TOOLBAR_Y, MKCOL(15, C_PANEL), "GrooveGoat");
   printtext(14, TOOLBAR_Y, MKCOL(3, C_PANEL), PROGRAMVERSION);
 
-  x = 18;
+  x = 20;   // after the name and the version (1.4.1: five characters)
   ui_drawbutton(x, TOOLBAR_Y, " " GS_NEWDOC " New ", BTN_NEW, 0, 0); x += 8;
   ui_drawbutton(x, TOOLBAR_Y, " " GS_FOLDER " Open ", BTN_OPEN, 0, 0); x += 9;
   ui_drawbutton(x, TOOLBAR_Y, " " GS_DISK " Save ", BTN_SAVE, 0, 0); x += 9;
@@ -360,10 +394,16 @@ static void drawpatterns(void)
   // Background of the pattern area
   fillarea(PATT_X, PATT_CHNHDR_Y, PATT_W, VISIBLEPATTROWS + 1, MKCOL(8, C_PANEL), ' ');
 
+  playmark_update();
   if ((followplay) && (isplaying()))
   {
     Uint32 now = SDL_GetTicks();
     int holdpatt = (int)(follow_pattuntil - now) > 0, holdord = (int)(follow_orduntil - now) > 0;
+    // while the mouse stays on the scrolled area, the view stays there
+    if ((holdord) && (mousex >= RP_X) && (mousey >= ORD_Y) && (mousey < ORD_ROWS_Y + VISIBLEORDERCHNS))
+      follow_orduntil = now + 4000;
+    if ((holdpatt) && (mousex < PATT_W) && (mousey >= PATT_Y) && (mousey < PATT_ROWS_Y + VISIBLEPATTROWS))
+      follow_pattuntil = follow_orduntil = now + 4000;
     for (c = 0; c < numchannels; c++)
     {
       int newpos = chn[c].pattptr / 4;
@@ -436,12 +476,9 @@ static void drawpatterns(void)
       if ((p < 0) || (p > pattlen[pn]))
         continue;
 
-      if ((pn == chn[ch].pattnum) && (isplaying()))
-      {
-        int chnrow = chn[ch].pattptr / 4;
-        if (chnrow > pattlen[chn[ch].pattnum]) chnrow = pattlen[chn[ch].pattnum];
-        if (chnrow == p) playing = 1;
-      }
+      // the play position, also where the song stopped
+      if ((pm_valid) && (pm_sub == editorInfo.esnum) && (pn == pm_patt[ch]) && (p == pm_row[ch]))
+        playing = 1;
 
       if (beat) rowbg = C_BEATROW;
       if (p == editorInfo.eppos) rowbg = C_EDITROW;
@@ -456,7 +493,7 @@ static void drawpatterns(void)
       }
       else
         sprintf(buf, " %02X", p);
-      printtext(x - 1, y, MKCOL(beat ? 7 : 3, rowbg), buf);
+      printtext(x - 1, y, MKCOL(p == editorInfo.eppos ? 2 : (playing ? 4 : (beat ? 7 : 3)), rowbg), buf);
 
       pp = &pattern[pn][p*4];
       if (pp[0] == ENDPATT)
@@ -562,14 +599,10 @@ static void draworderlist(void)
       int p = editorInfo.esview+d;
       int color = 8;
       int bg = C_PANEL;
-      if (isplaying())
-      {
-        int chnpos = chn[c].songptr;
-        chnpos--;
-        if (chnpos < 0) chnpos = 0;
-        if ((p == chnpos) && (chn[c].advance)) bg = C_PLAYROW;
-      }
-      if (p == editorUndoInfo.editorInfo[c].espos) color = CEDIT;
+      // the edit position of the voice (its pattern is in the editor)
+      if (p == editorUndoInfo.editorInfo[c].espos) bg = C_EDITROW;
+      // the play position, also where the song stopped
+      if ((pm_valid) && (pm_sub == editorInfo.esnum) && (pm_adv[c]) && (p == pm_song[c])) bg = C_PLAYROW;
       if ((editorUndoInfo.editorInfo[c].esend) && (p == editorUndoInfo.editorInfo[c].esend)) color = CEDIT;
 
       if ((p < 0) || (p > (songlen[editorInfo.esnum][c]+1)) || (p > MAX_SONGLEN+1))

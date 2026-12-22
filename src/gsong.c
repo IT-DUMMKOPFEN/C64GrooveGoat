@@ -634,6 +634,7 @@ void loadsong(void)
   int songplen = 0;
 
   crash_note("load song: %s", songfilename);
+  playmark_clear();
   statusmessage[0] = 0;
   if (buf) len = readtrailer(buf, len, &songplen);
 
@@ -1814,6 +1815,7 @@ void loadinstrument(void)
 
 void clearsong(int cs, int cp, int ci, int ct, int cn)
 {
+  playmark_clear();
   int c;
 
   if (!(cs | cp | ci | ct | cn)) return;

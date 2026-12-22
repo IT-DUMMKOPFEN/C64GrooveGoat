@@ -8,6 +8,10 @@
 #define CCOMMAND 7
 #define CTITLE 15
 
+// the play position (shown also where the song stopped)
+void playmark_clear(void);
+extern int ordchnview;
+
 // Clickable UI elements (registered while drawing)
 enum
 {

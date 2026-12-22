@@ -1025,12 +1025,12 @@ int showversioninfo(int frominfo)
   int sidew = x, rightx = x + w, rightw = MAX_COLUMNS - x - w;
   static const char *items[] =
   {
-    "A new modern look: rounded buttons and panels, dialogs float over the dimmed screen",
-    "23 colour schemes - Paper is the new default, the menu at the top right shows each live",
-    "10 light ones, 4 with high contrast and 9 dark ones - from Mint and Rose to HC Yellow",
-    "The piano keyboard sits in its own frame, in the colours of the scheme",
-    "Tooltips in high contrast, easy to read in every scheme",
-    "Everything stays where you know it - only the paint is new",
+    "Where the song stopped: the row and the orderlist position stay marked (red)",
+    "Where you edit: the edit row and the edit positions of the orderlist (blue)",
+    "Both markers are clearly visible in all 23 colour schemes",
+    "Scroll the whole orderlist while the song plays - it stays while the mouse is on it",
+    "SHIFT+wheel scrolls the voices of the orderlist, the arrow buttons too",
+    "Since 1.4: the modern look with 23 colour schemes (menu at the top right)",
     NULL
   };
   if (y < 0) y = 0;
@@ -1044,9 +1044,9 @@ int showversioninfo(int frominfo)
     printmainscreen();
     dlg_drawframe(x, y, w, h, "Welcome to C64 GrooveGoat " PROGRAMVERSION);
     ly = y + 2;
-    printtext(x + 3, ly++, MKCOL(14, C_PANEL), "Version " PROGRAMVERSION " - The Goat Got a Makeover");
+    printtext(x + 3, ly++, MKCOL(14, C_PANEL), "Version " PROGRAMVERSION " - The Goat Remembers Where It Stopped");
     ly++;
-    printtext(x + 3, ly++, MKCOL(7, C_PANEL), "A fresh coat of paint for every taste - pick your favourite:");
+    printtext(x + 3, ly++, MKCOL(7, C_PANEL), "Always know where you are - while playing, after stopping and while editing:");
     ly++;
     for (c = 0; items[c]; c++)
     {

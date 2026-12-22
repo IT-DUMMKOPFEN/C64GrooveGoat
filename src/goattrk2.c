@@ -1776,9 +1776,11 @@ static void buttoncommand(int id, int param)
         editorInfo.eppos = pattlen[editorUndoInfo.editorInfo[editorInfo.epchn].epnum];
       break;
     case BTN_ORDVIEW:
-      editorInfo.eschn += param;
-      if (editorInfo.eschn < 0) editorInfo.eschn = 0;
-      if (editorInfo.eschn >= numchannels) editorInfo.eschn = numchannels - 1;
+      // scrolls the voices of the order list (the cursor stays)
+      if (isplaying()) follow_hold(0);
+      ordchnview += param * 3;
+      if (ordchnview > numchannels - VISIBLEORDERCHNS) ordchnview = numchannels - VISIBLEORDERCHNS;
+      if (ordchnview < 0) ordchnview = 0;
       break;
     case BTN_MUTE: mutechannel(param); break;
     case BTN_SOLO: solochannel(param); break;
@@ -1826,6 +1828,7 @@ void mousecommands(void)
       if ((mousex < PATT_W) && (mousey >= PATT_ROWS_Y) && (mousey < PATT_ROWS_Y + VISIBLEPATTROWS))
       {
         int len = pattlen[editorUndoInfo.editorInfo[editorInfo.epchn].epnum];
+        if (isplaying()) follow_hold(1);
         editorInfo.eppos += dir;
         if (editorInfo.eppos < 0) editorInfo.eppos = 0;
         if (editorInfo.eppos > len) editorInfo.eppos = len;
@@ -1834,9 +1837,25 @@ void mousecommands(void)
       else if ((mousex >= RP_X) && (mousey >= ORD_ROWS_Y) && (mousey < ORD_ROWS_Y + VISIBLEORDERCHNS))
       {
         follow_hold(0);
-        editorInfo.esview += dir;
-        if (editorInfo.esview < 0) editorInfo.esview = 0;
-        if (editorInfo.esview > MAX_SONGLEN) editorInfo.esview = MAX_SONGLEN;
+        if (shiftpressed)
+        {
+          // SHIFT+wheel: the voices (with more voices than rows)
+          ordchnview += dir;
+          if (ordchnview > numchannels - VISIBLEORDERCHNS) ordchnview = numchannels - VISIBLEORDERCHNS;
+          if (ordchnview < 0) ordchnview = 0;
+        }
+        else
+        {
+          // the wheel: the positions, up to the end of the longest voice
+          int c, maxlen = 0, maxview;
+          for (c = 0; c < numchannels; c++)
+            if (songlen[editorInfo.esnum][c] + 1 > maxlen) maxlen = songlen[editorInfo.esnum][c] + 1;
+          maxview = maxlen - VISIBLEORDERLIST + 1;
+          if (maxview < 0) maxview = 0;
+          editorInfo.esview += dir;
+          if (editorInfo.esview > maxview) editorInfo.esview = maxview;
+          if (editorInfo.esview < 0) editorInfo.esview = 0;
+        }
       }
       else if ((mousex >= RP_X) && (mousey >= TBL_ROWS_Y) && (mousey < TBL_ROWS_Y + VISIBLETABLEROWS))
       {

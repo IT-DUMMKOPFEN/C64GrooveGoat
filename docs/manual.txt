@@ -1,4 +1,4 @@
-# C64 GrooveGoat 1.4 - Manual
+# C64 GrooveGoat 1.4.1 - Manual
 
 C64 GrooveGoat is a tracker-style music editor for the SID sound chip of the Commodore 64. It is
 based on GoatTracker 2 by Lasse Oorni (Cadaver) and the "Silver Fork" of Joel Ricci. It adds:
@@ -508,7 +508,18 @@ half steps up or 15 down), repeat commands (RX, repeats the following pattern 1-
 With the mouse: a click on a position shows the patterns of all voices at that position in the
 pattern editor; a double click (or SHIFT+click) plays the song from there. While the song plays
 with Follow, scrolling the orderlist (wheel or keys) or clicking into it keeps the view where
-you are for 4 seconds, then it follows the play position again (the Follow button: at once).
+you are as long as the mouse pointer stays on the orderlist, and 4 seconds more after it left;
+then it follows the play position again (the Follow button: at once). The wheel scrolls over
+all positions up to the end of the longest voice; SHIFT+wheel and the arrow buttons in the
+header scroll the voices (with more voices than rows). The view stays where you scrolled it,
+also when the orderlist is the active editor; it only follows the cursor when the cursor moves.
+
+Markers (since 1.4.1): the cells with a blue background are the edit positions of the voices
+(their patterns are in the pattern editor). The red cell is the play position - while the song
+plays and also after it stopped, so you can see where it stopped.
+
+In the pattern editor the edit row has a blue background and a blue row number; the row that
+plays - or where the song stopped - has a red background and a red row number.
 
 Rules: if both transpose and repeat come before a pattern, the transpose must come first. The
 last entry before RST must be a pattern number. Transpose is only reset when the song starts,
@@ -1262,7 +1273,8 @@ MP3 tags and shown in exported videos.
 |  Right click      Decrease a value; on a Mac CTRL+click works as right click
 |  Right drag       Mark pattern, orderlist or table data
 |  Wheel            Scroll the panel under the mouse pointer (the orderlist also while the
-|                   song plays)
+|                   song plays: the view stays while the mouse is on the orderlist)
+|  SHIFT+Wheel      Scroll the voices of the orderlist
 |  Click orderlist  Show the patterns of that position; double click: play from there
 |  Double click     Play the pattern from the clicked row
 |  Click P00        Next pattern of the voice (right click: previous)

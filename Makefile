@@ -10,7 +10,7 @@
 
 TARGET ?= linux
 TOOLS ?= $(abspath ../tools)
-VERSION = 1.4
+VERSION = 1.4.1
 
 BUILDDIR = build/$(TARGET)
 SRCDIR = src

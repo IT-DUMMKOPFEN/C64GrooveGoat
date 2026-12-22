@@ -404,13 +404,19 @@ void orderlistcommands(void)
     if (shiftpressed) editorInfo.esmarkchn = -1;
     break;
   }
-  if (editorInfo.eseditpos - editorInfo.esview < 0)
+  // the view follows the cursor only when the cursor moves, so the order
+  // list can be scrolled freely with the mouse wheel
   {
-    editorInfo.esview = editorInfo.eseditpos;
-  }
-  if (editorInfo.eseditpos - editorInfo.esview >= VISIBLEORDERLIST)
-  {
-    editorInfo.esview = editorInfo.eseditpos - VISIBLEORDERLIST + 1;
+    static int lastpos = -1, lastchn = -1;
+    if ((editorInfo.eseditpos != lastpos) || (editorInfo.eschn != lastchn) || (rawkey))
+    {
+      if (editorInfo.eseditpos - editorInfo.esview < 0)
+        editorInfo.esview = editorInfo.eseditpos;
+      if (editorInfo.eseditpos - editorInfo.esview >= VISIBLEORDERLIST)
+        editorInfo.esview = editorInfo.eseditpos - VISIBLEORDERLIST + 1;
+    }
+    lastpos = editorInfo.eseditpos;
+    lastchn = editorInfo.eschn;
   }
 }
 
