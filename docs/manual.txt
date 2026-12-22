@@ -1,4 +1,4 @@
-# C64 GrooveGoat 1.4.2 - Manual
+# C64 GrooveGoat 1.4.3 - Manual
 
 C64 GrooveGoat is a tracker-style music editor for the SID sound chip of the Commodore 64. It is
 based on GoatTracker 2 by Lasse Oorni (Cadaver) and the "Silver Fork" of Joel Ricci. It adds:
@@ -486,6 +486,12 @@ entered:
 
 Autoadvance modes: advance after notes and data bytes (all), advance only after notes, or no
 automatic advance. The step size (Step) sets how many rows the cursor moves.
+
+Effects (since 1.4.3): in the effect columns the cursor moves to the right while you type - from
+the effect number to the first and the second digit of its value - and after the last digit to
+the effect number of the next row of the same voice. So effects like 41A, 41A, 300 are typed
+row by row without the cursor keys. Notes and the instrument column still move down at once;
+with autoadvance off the cursor stays where it is.
 
 ## Orderlist editor (F6)
 

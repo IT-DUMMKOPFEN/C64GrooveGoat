@@ -1075,10 +1075,18 @@ static void patterncommands2(void)
     }
     if (autoadvance < 2)
     {
-      editorInfo.eppos++;
-      if (editorInfo.eppos > pattlen[editorUndoInfo.editorInfo[editorInfo.epchn].epnum])
+      // effects (1.4.3): number -> first digit -> second digit -> the effect
+      // number of the next row; the instrument column goes down at once
+      if ((editorInfo.epcolumn >= 3) && (editorInfo.epcolumn < 5))
+        editorInfo.epcolumn++;
+      else
       {
-        editorInfo.eppos = 0;
+        if (editorInfo.epcolumn == 5) editorInfo.epcolumn = 3;
+        editorInfo.eppos++;
+        if (editorInfo.eppos > pattlen[editorUndoInfo.editorInfo[editorInfo.epchn].epnum])
+        {
+          editorInfo.eppos = 0;
+        }
       }
     }
   }

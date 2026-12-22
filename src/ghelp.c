@@ -131,6 +131,7 @@ static const char *patternkeys[] = {
   "SHIFT+O,P     Shrink/expand pattern",
   "SHIFT+X,C,V   Cut,copy,paste pattern",
   "SHIFT+Z       Cycle autoadvance-mode",
+  "Effects       Type to the right, then down",
   "SHIFT+1,2,3   Mute voice 1-3 of this SID",
   NULL
 };
@@ -1028,6 +1029,7 @@ int showversioninfo(int frominfo)
     "Where the song stopped: the row and the orderlist position stay marked (red)",
     "Where you edit: the edit row and the edit positions of the orderlist (blue)",
     "1.4.2: a click into the stopped orderlist moves the blue bar to that position",
+    "1.4.3: effects are typed to the right, then on to the effect of the next row",
     "Both markers are clearly visible in all 23 colour schemes",
     "Scroll the whole orderlist while the song plays - it stays while the mouse is on it",
     "SHIFT+wheel scrolls the voices of the orderlist, the arrow buttons too",
@@ -1044,7 +1046,7 @@ int showversioninfo(int frominfo)
     printmainscreen();
     dlg_drawframe(x, y, w, h, "Welcome to C64 GrooveGoat " PROGRAMVERSION);
     ly = y + 2;
-    printtext(x + 3, ly++, MKCOL(14, C_PANEL), "Version " PROGRAMVERSION " - The Goat Remembers Where It Stopped");
+    printtext(x + 3, ly++, MKCOL(14, C_PANEL), "Version " PROGRAMVERSION " - The Goat Types From Left To Right");
     ly++;
     printtext(x + 3, ly++, MKCOL(7, C_PANEL), "Always know where you are - while playing, after stopping and while editing:");
     ly++;
