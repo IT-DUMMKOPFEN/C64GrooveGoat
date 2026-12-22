@@ -1027,10 +1027,10 @@ int showversioninfo(int frominfo)
   {
     "Where the song stopped: the row and the orderlist position stay marked (red)",
     "Where you edit: the edit row and the edit positions of the orderlist (blue)",
+    "1.4.2: a click into the stopped orderlist moves the blue bar to that position",
     "Both markers are clearly visible in all 23 colour schemes",
     "Scroll the whole orderlist while the song plays - it stays while the mouse is on it",
     "SHIFT+wheel scrolls the voices of the orderlist, the arrow buttons too",
-    "Since 1.4: the modern look with 23 colour schemes (menu at the top right)",
     NULL
   };
   if (y < 0) y = 0;

@@ -2119,15 +2119,23 @@ void mousecommands(void)
       lastclick = now;
       lastpos = newpos;
       orderlist_show(newpos);
-      if (dbl)
+      if ((dbl) || (!isplaying()))
       {
+        // the clicked position becomes the position of all voices (the marked
+        // bar in the orderlist, and where "Play from position" starts); the
+        // mark of the last stop goes away
         int c;
         for (c = 0; c < numchannels; c++)
         {
           int p = newpos;
           if (p >= songlen[editorInfo.esnum][c]) p = songlen[editorInfo.esnum][c] ? songlen[editorInfo.esnum][c] - 1 : 0;
           editorUndoInfo.editorInfo[c].espos = p;
+          if (editorUndoInfo.editorInfo[c].esend < p) editorUndoInfo.editorInfo[c].esend = 0;
         }
+        playmark_clear();
+      }
+      if (dbl)
+      {
         initsong(editorInfo.esnum, PLAY_POS);
         follow_pattuntil = follow_orduntil = now;
         lastclick = 0;

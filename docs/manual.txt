@@ -1,4 +1,4 @@
-# C64 GrooveGoat 1.4.1 - Manual
+# C64 GrooveGoat 1.4.2 - Manual
 
 C64 GrooveGoat is a tracker-style music editor for the SID sound chip of the Commodore 64. It is
 based on GoatTracker 2 by Lasse Oorni (Cadaver) and the "Silver Fork" of Joel Ricci. It adds:
@@ -516,7 +516,9 @@ also when the orderlist is the active editor; it only follows the cursor when th
 
 Markers (since 1.4.1): the cells with a blue background are the edit positions of the voices
 (their patterns are in the pattern editor). The red cell is the play position - while the song
-plays and also after it stopped, so you can see where it stopped.
+plays and also after it stopped, so you can see where it stopped. A click on a position while
+the song does not play (since 1.4.2) moves the blue bar of all voices there: it becomes the
+position where "Play from position" starts, and the red mark of the last stop goes away.
 
 In the pattern editor the edit row has a blue background and a blue row number; the row that
 plays - or where the song stopped - has a red background and a red row number.
